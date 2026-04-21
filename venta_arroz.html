@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Venta de Arroz</title>
+  <style>
+    body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#d1c4e9,#b2dfdb);padding:40px;animation:fadeIn 1.5s ease-in-out;}
+    h2{text-align:center;color:#4a148c;animation:slideDown 1s ease;}
+    label{display:block;margin-top:15px;font-weight:bold;color:#004d40;animation:fadeInUp 1s ease;}
+    input,button{width:100%;padding:10px;margin-top:5px;border-radius:8px;border:1px solid #ccc;transition:transform 0.2s ease;}
+    input:focus{transform:scale(1.05);border-color:#4a148c;}
+    button{background:#4a148c;color:white;border:none;cursor:pointer;margin-top:15px;font-weight:bold;transition:background 0.3s ease,transform 0.2s ease;}
+    button:hover{background:#6a1b9a;transform:scale(1.05);}
+    #resultado{margin-top:20px;padding:15px;background:#ffffffcc;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,0.2);animation:fadeInUp 1s ease;}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}@keyframes slideDown{from{transform:translateY(-50px);opacity:0;}to{transform:translateY(0);opacity:1;}}@keyframes fadeInUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  </style>
+</head>
+<body>
+  <h2>Venta de Arroz</h2>
+  <label>Libras de arroz:</label><input type="number" id="libras" placeholder="Ingrese libras">
+  <label>Precio por libra:</label><input type="number" id="precioLibra" placeholder="Ingrese precio por libra">
+  <button onclick="calcularVenta()">Calcular y Registrar Venta</button>
+  <button onclick="window.location.href='registros.html'">Ver Registros</button>
+  <button onclick="window.location.href='index.html'">Volver al Cobro</button>
+  <p id="resultado"></p>
+  <script>
+    function calcularVenta(){
+      let libras=parseFloat(document.getElementById("libras").value);
+      let precioLibra=parseFloat(document.getElementById("precioLibra").value);
+      let totalUSD=libras*precioLibra;
+      document.getElementById("resultado").innerHTML="Venta de arroz: <b>"+libras+" libras</b><br>Precio por libra: <b>$"+precioLibra.toFixed(2)+"</b><br>Total a pagar: <b>$"+totalUSD.toFixed(2)+"</b>";
+      let fechaHora=new Date().toLocaleString();
+      let registro={fechaHora,tipo:"ventaArroz",libras,precioLibra:precioLibra.toFixed(2),totalUSD:totalUSD.toFixed(2)};
+      let registrosArroz=JSON.parse(localStorage.getItem("registrosArroz"))||[];
+      registrosArroz.push(registro);
+      localStorage.setItem("registrosArroz",JSON.stringify(registrosArroz));
+    }
+  </script>
+</body>
+</html>

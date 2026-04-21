@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registros de Cobro y Venta de Arroz</title>
+  <style>
+    body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#d1c4e9,#b2dfdb);padding:40px;animation:fadeIn 1.5s ease-in-out;}
+    h2{text-align:center;color:#4a148c;animation:slideDown 1s ease;}
+    table{border-collapse:collapse;width:100%;margin-top:20px;background:#ffffffcc;border-radius:8px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,0.2);animation:fadeInUp 1s ease;}
+    th,td{border:1px solid #ddd;padding:12px;text-align:center;}
+    th{background:#6a1b9a;color:white;}
+    tr:nth-child(even){background:#f9f9f9;}
+    button{background:#4a148c;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;margin-top:20px;margin-right:10px;transition:background 0.3s ease,transform 0.2s ease;}
+    button:hover{background:#6a1b9a;transform:scale(1.05);}
+    .delete-btn{background:transparent;border:none;cursor:pointer;font-size:18px;color:#e53935;transition:transform 0.2s ease;}
+    .delete-btn:hover{color:#b71c1c;transform:scale(1.2);}
+    h3{margin-top:20px;color:#2e7d32;animation:fadeInUp 1s ease;}
+    .botones{text-align:center;margin-top:20px;}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}@keyframes slideDown{from{transform:translateY(-50px);opacity:0;}to{transform:translateY(0);opacity:1;}}@keyframes fadeInUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+  <h2>Registros de Cobro</h2>
+  <table id="tablaRegistros"></table>
+  <h3>Dinero Recaudado: $<span id="totalRecaudado">0.00</span></h3>
+
+  <h2 style="margin-top:40px;">Registros de Venta de Arroz</h2>
+  <table id="tablaArroz"></table>
+
+  <div class="botones">
+    <button onclick="window.location.href='index.html'">Volver al Sistema</button>
+    <button onclick="descargarPDF()">Descargar PDF</button>
+  </div>
+  <script>
+    function mostrarRegistros(){
+      let registros=JSON.parse(localStorage.getItem("registros"))||[];
+      let tabla=document.getElementById("tablaRegistros");
+      tabla.innerHTML="<tr><th>Fecha y Hora</th><th>Cliente</th><th>ID Socio</th><th>Nombre Socio</th><th>Cantidad</th><th>Unidad</th><th>Total USD</th><th>Forma de Pago</th><th>Acción</th></tr>";
+      let total=0;
+      registros.forEach((r,index)=>{
+        let fila=tabla.insertRow(-1);
+        fila.insertCell(0).innerText=r.fechaHora;
+        fila.insertCell(1).innerText=r.cliente;
+        fila.insertCell(2).innerText=r.socioID||"-";
+        fila.insertCell(3).innerText=r.socioNombre||"-";
+        fila.insertCell(4).innerText=r.cantidad;
+        fila.insertCell(5).innerText=r.unidad;
+        fila.insertCell(6).innerText="$"+r.totalUSD;
+        fila.insertCell(7).innerText=r.pagoArroz||"Dinero";
+        let celdaAccion=fila.insertCell(8);
+        let btn=document.createElement("button");
+        btn.innerHTML="🗑️";btn.className="delete-btn";
+        btn.onclick=function(){eliminarRegistro(index);};
+        celdaAccion.appendChild(btn);
+        total+=parseFloat(r.totalUSD);
+      });
+      document.getElementById("totalRecaudado").innerText=total.toFixed(2);
+    }
+
+    function mostrarRegistrosArroz(){
+      let registrosArroz=JSON.parse(localStorage.getItem("registrosArroz"))||[];
+      let tabla=document.getElementById("tablaArroz");
+      tabla.innerHTML="<tr><th>Fecha y Hora</th><th>Libras</th><th>Precio por Libra</th><th>Total USD</th><th>Acción</th></tr>";
+      registrosArroz.forEach((r,index)=>{
+        let fila=tabla.insertRow(-1);
+        fila.insertCell(0).innerText=r.fechaHora;
+        fila.insertCell(1).innerText=r.libras;
+        fila.insertCell(2).innerText="$"+r.precioLibra;
+        fila.insertCell(3).innerText="$"+r.totalUSD;
+        let celdaAccion=fila.insertCell(4);
+        let btn=document.createElement("button");
+        btn.innerHTML="🗑️";btn.className="delete-btn";
+        btn.onclick=function(){eliminarRegistroArroz(index);};
+        celdaAccion.appendChild(btn);
+      });
+    }
+
+    function eliminarRegistro(index){
+      let registros=JSON.parse(localStorage.getItem("registros"))||[];
+      registros.splice(index,1);
+      localStorage.setItem("registros",JSON.stringify(registros));
+      mostrarRegistros();
+    }
+
+    function eliminarRegistroArroz(index){
+      let registrosArroz=JSON.parse(localStorage.getItem("registrosArroz"))||[];
+      registrosArroz.splice(index,1);
+      localStorage.setItem("registrosArroz",JSON.stringify(registrosArroz));
+      mostrarRegistrosArroz();
+    }
+
+    function descargarPDF(){
+      const {jsPDF}=window.jspdf;const doc=new jsPDF();
+      let registros=JSON.parse(localStorage.getItem("registros"))||[];
+      let registrosArroz=JSON.parse(localStorage.getItem("registrosArroz"))||[];
+
+      doc.setFontSize(16);
+      doc.text("Registros de Cobro",14,20);
+      doc.autoTable({
+        startY:30,
+        head:[["Fecha y Hora","Cliente","ID Socio","Nombre Socio","Cantidad","Unidad","Total USD","Forma de Pago"]],
+        body:registros.map(r=>[r.fechaHora,r.cliente,r.socioID||"-",r.socioNombre||"-",r.cantidad,r.unidad,"$"+r.totalUSD,r.pagoArroz||"Dinero"]),
+        styles:{halign:'center'},headStyles:{fillColor:[106,27,154]}
+      });
+      doc.setFontSize(14);
+      doc.text("Total Recaudado: $"+document.getElementById("totalRecaudado").innerText,14,doc.lastAutoTable.finalY+10);
+
+      doc.setFontSize(16);
+      doc.text("Registros de Venta de Arroz",14,doc.lastAutoTable.finalY+30);
+      doc.autoTable({
+        startY:doc.lastAutoTable.finalY+40,
+        head:[["Fecha y Hora","Libras","Precio por Libra","Total USD"]],
+        body:registrosArroz.map(r=>[r.fechaHora,r.libras,"$"+r.precioLibra,"$"+r.totalUSD]),
+        styles:{halign:'center'},headStyles:{fillColor:[106,27,154]}
+      });
+
+      doc.save("registros_completos.pdf");
+    }
+
+    // Mostrar al cargar
+    mostrarRegistros();
+    mostrarRegistrosArroz();
+
+    // Actualizar automáticamente cuando cambie localStorage
+    window.addEventListener("storage",()=>{
+      mostrarRegistros();
+      mostrarRegistrosArroz();
+    });
+  </script>
+</body>
+</html>

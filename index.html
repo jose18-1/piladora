@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Cobro</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #d1c4e9, #b2dfdb);
+      padding: 40px;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+    h2 {
+      text-align: center;
+      color: #4a148c;
+      animation: slideDown 1s ease;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #004d40;
+      animation: fadeInUp 1s ease;
+    }
+    input, select, button {
+      width: 100%; padding: 10px; margin-top: 5px;
+      border-radius: 8px; border: 1px solid #ccc;
+      transition: transform 0.2s ease;
+    }
+    input:focus, select:focus {
+      transform: scale(1.05);
+      border-color: #4a148c;
+    }
+    button {
+      background: #4a148c; color: white; border: none; cursor: pointer;
+      margin-top: 15px; font-weight: bold;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    button:hover {
+      background: #6a1b9a;
+      transform: scale(1.05);
+    }
+    #resultado, #resumenSocio {
+      margin-top: 20px; padding: 15px;
+      background: #ffffffcc; border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      animation: fadeInUp 1s ease;
+    }
+    .pagoArroz {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #004d40;
+    }
+    .pagoArroz input {
+      margin-top: 10px;
+      transform: scale(1.2);
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeInUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body>
+  <h2>Sistema de Cobro</h2>
+
+  <label>Cantidad:</label>
+  <input type="number" id="cantidad" placeholder="Ingrese cantidad">
+
+  <label>Unidad:</label>
+  <select id="unidad">
+    <option value="quintales">Quintales</option>
+    <option value="libras">Libras</option>
+  </select>
+
+  <label>Tipo de Cliente:</label>
+  <select id="tipoCliente" onchange="mostrarSocios()">
+    <option value="noSocio" selected>No Socio</option>
+    <option value="socio">Socio</option>
+  </select>
+
+  <div id="seleccionSocio" style="display:none; margin-top:10px;">
+    <label>Seleccione Socio:</label>
+    <select id="listaSocios" onchange="mostrarResumenSocio()"></select>
+  </div>
+
+  <div id="resumenSocio" style="display:none;"></div>
+
+  <!-- Pago con arroz centrado -->
+  <div class="pagoArroz">
+    Pago con arroz<br>
+    <input type="checkbox" id="pagoArroz">
+  </div>
+
+  <button onclick="calcular()">Calcular y Registrar</button>
+  <button onclick="window.location.href='registros.html'">Mostrar Registros</button>
+  <button onclick="window.location.href='admin.html'">Administrar Socios</button>
+  <button onclick="window.location.href='venta_arroz.html'">Venta de Arroz</button>
+
+  <p id="resultado"></p>
+
+  <script>
+    function mostrarSocios() {
+      let tipo = document.getElementById("tipoCliente").value;
+      let divSocio = document.getElementById("seleccionSocio");
+      if (tipo === "socio") {
+        divSocio.style.display = "block";
+        let socios = JSON.parse(localStorage.getItem("socios")) || [];
+        let select = document.getElementById("listaSocios");
+        select.innerHTML = "";
+        socios.forEach(socio => {
+          let option = document.createElement("option");
+          option.value = socio.id + "|" + socio.nombre;
+          option.textContent = "ID " + socio.id + " - " + socio.nombre;
+          select.appendChild(option);
+        });
+      } else {
+        divSocio.style.display = "none";
+        document.getElementById("resumenSocio").style.display = "none";
+      }
+    }
+
+    function mostrarResumenSocio() {
+      let socioSeleccionado = document.getElementById("listaSocios").value;
+      if (socioSeleccionado) {
+        let partes = socioSeleccionado.split("|");
+        let socioID = partes[0];
+        let socioNombre = partes[1];
+        let resumenDiv = document.getElementById("resumenSocio");
+        resumenDiv.style.display = "block";
+        resumenDiv.innerHTML = "Socio seleccionado: <b>ID " + socioID + " - " + socioNombre + "</b>";
+      }
+    }
+
+    function calcular() {
+      let cantidad = parseFloat(document.getElementById("cantidad").value);
+      let unidad = document.getElementById("unidad").value;
+      let tipoCliente = document.getElementById("tipoCliente").value;
+      let socioSeleccionado = document.getElementById("listaSocios").value;
+      let pagoArroz = document.getElementById("pagoArroz").checked;
+
+      let cantidadLibras = (unidad === "quintales") ? cantidad * 100 : cantidad;
+      let precioLibra = 0.02;
+      let totalUSD = cantidadLibras * precioLibra;
+
+      if (tipoCliente === "noSocio") {
+        totalUSD = totalUSD * 1.10;
+      }
+
+      let socioID = "";
+      let socioNombre = "";
+      let socioTexto = "";
+      if (tipoCliente === "socio" && socioSeleccionado) {
+        let partes = socioSeleccionado.split("|");
+        socioID = partes[0];
+        socioNombre = partes[1];
+        socioTexto = " - ID " + socioID + " - " + socioNombre;
+      }
+
+      document.getElementById("resultado").innerHTML =
+        "Cliente: <b>" + tipoCliente + "</b>" + socioTexto +
+        "<br>Total a pagar: <b>$" + totalUSD.toFixed(2) + "</b>" +
+        "<br>Forma de pago: " + (pagoArroz ? "Arroz" : "Dinero");
+
+      let fechaHora = new Date().toLocaleString();
+      let registro = {
+        fechaHora,
+        cliente: tipoCliente,
+        socioID: socioID,
+        socioNombre: socioNombre,
+        cantidad,
+        unidad,
+        totalUSD: totalUSD.toFixed(2),
+        pagoArroz: pagoArroz ? "Arroz" : "Dinero"
+      };
+
+      let registros = JSON.parse(localStorage.getItem("registros")) || [];
+      registros.push(registro);
+      localStorage.setItem("registros", JSON.stringify(registros));
+    }
+  </script>
+</body>
+</html>

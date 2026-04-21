@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Administrar Socios</title>
+  <style>
+    body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#d1c4e9,#b2dfdb);padding:40px;animation:fadeIn 1.5s ease-in-out;}
+    h2{text-align:center;color:#4a148c;animation:slideDown 1s ease;}
+    table{border-collapse:collapse;width:100%;margin-top:20px;background:#ffffffcc;border-radius:8px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,0.2);animation:fadeInUp 1s ease;}
+    th,td{border:1px solid #ddd;padding:12px;text-align:center;}
+    th{background:#6a1b9a;color:white;}
+    tr:nth-child(even){background:#f9f9f9;}
+    input,button{padding:10px;margin-top:10px;border-radius:8px;border:1px solid #ccc;transition:transform 0.2s ease;}
+    input:focus{transform:scale(1.05);border-color:#4a148c;}
+    button{background:#4a148c;color:white;border:none;cursor:pointer;font-weight:bold;transition:background 0.3s ease,transform 0.2s ease;}
+    button:hover{background:#6a1b9a;transform:scale(1.05);}
+    .delete-btn{background:transparent;border:none;cursor:pointer;font-size:18px;color:#e53935;transition:transform 0.2s ease;}
+    .delete-btn:hover{color:#b71c1c;transform:scale(1.2);}
+    .botones{text-align:center;margin-top:20px;}
+    #login{max-width:400px;margin:auto;text-align:center;}
+    #panel{display:none;}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}@keyframes slideDown{from{transform:translateY(-50px);opacity:0;}to{transform:translateY(0);opacity:1;}}@keyframes fadeInUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  </style>
+</head>
+<body>
+  <div id="login">
+    <h2>Acceso Administrador</h2>
+    <label>Ingrese clave:</label>
+    <input type="password" id="clave" placeholder="Clave de acceso">
+    <button onclick="verificarClave()">Ingresar</button>
+    <p id="mensaje" style="color:red;"></p>
+  </div>
+
+  <div id="panel">
+    <h2>Administrar Socios</h2>
+    <label>ID del Socio:</label>
+    <input type="text" id="idSocio" placeholder="Ingrese ID">
+    <label>Nombre del Socio:</label>
+    <input type="text" id="nombreSocio" placeholder="Ingrese nombre">
+    <button onclick="agregarSocio()">Agregar Socio</button>
+
+    <table id="tablaSocios"></table>
+
+    <div class="botones">
+      <button onclick="window.location.href='index.html'">Volver al Sistema</button>
+    </div>
+  </div>
+
+  <script>
+    function verificarClave(){
+      let clave=document.getElementById("clave").value;
+      if(clave==="admin"){
+        document.getElementById("login").style.display="none";
+        document.getElementById("panel").style.display="block";
+        mostrarSocios();
+      }else{
+        document.getElementById("mensaje").innerText="Clave incorrecta. Intente de nuevo.";
+      }
+    }
+
+    function mostrarSocios(){
+      let socios=JSON.parse(localStorage.getItem("socios"))||[];
+      let tabla=document.getElementById("tablaSocios");
+      tabla.innerHTML="<tr><th>ID</th><th>Nombre</th><th>Acción</th></tr>";
+      socios.forEach((s,index)=>{
+        let fila=tabla.insertRow(-1);
+        fila.insertCell(0).innerText=s.id;
+        fila.insertCell(1).innerText=s.nombre;
+        let celdaAccion=fila.insertCell(2);
+        let btn=document.createElement("button");
+        btn.innerHTML="🗑️";btn.className="delete-btn";
+        btn.onclick=function(){eliminarSocio(index);};
+        celdaAccion.appendChild(btn);
+      });
+    }
+
+    function agregarSocio(){
+      let id=document.getElementById("idSocio").value.trim();
+      let nombre=document.getElementById("nombreSocio").value.trim();
+      if(id && nombre){
+        let socios=JSON.parse(localStorage.getItem("socios"))||[];
+        socios.push({id,nombre});
+        localStorage.setItem("socios",JSON.stringify(socios));
+        document.getElementById("idSocio").value="";
+        document.getElementById("nombreSocio").value="";
+        mostrarSocios();
+      }else{
+        alert("Debe ingresar ID y nombre del socio.");
+      }
+    }
+
+    function eliminarSocio(index){
+      let socios=JSON.parse(localStorage.getItem("socios"))||[];
+      socios.splice(index,1);
+      localStorage.setItem("socios",JSON.stringify(socios));
+      mostrarSocios();
+    }
+
+    window.addEventListener("storage",mostrarSocios);
+  </script>
+</body>
+</html>
